@@ -68,15 +68,17 @@ END {
     if (NR > 0) # ensures that the command only prints a cluster if the input file contains at least one record
         print chr, cluster_start, cluster_end, count, genes
 }' genes.bed > gene_clusters.bed
+#------------------------------------------------------------
+# gene density and sequencing coverage across the wheat genome.
+
+# divide every chromosome into consecutive, non-overlapping windows.
+# 1 Mb windows across the genome (chrlen = chromosome name + length):
+bedtools makewindows -g chrlen -w 1000000 > windows_1mb.bed
+
+# genes per window (how many genes overlap each genomic window):
+bedtools intersect -a windows_1mb.bed -b genes.bed -c > gene_density_1mb.bed
 
 
-
-
-# 1 Mb windows across the genome (genome.txt = chromosome name + length):
-bedtools makewindows -g genome.txt -w 1000000 > windows.bed
-
-# genes per window:
-bedtools intersect -a windows.bed -b genes.bed -c > gene_density.bed
-
-mosdepth genes_cov Wheat_L1.sorted.bam --by genes.bed -Q 20 -F 0x704
-# → genes_cov.regions.bed.gz: one row per gene with mean coverage
+gene_density.bed		1 Mb windows		Where are genes concentrated?
+gene_clusters.bed		Variable-size regions	Where are closely spaced genes located?
+genes_cov.regions.bed.gz	Individual genes	How well are genes covered?
