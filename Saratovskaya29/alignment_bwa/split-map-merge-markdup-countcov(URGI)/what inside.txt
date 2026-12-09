@@ -1,0 +1,18 @@
+zcat Wheat_whioutMT-CP_markdup_1000000.L1.regions.bed.gz | awk '$1 == "Chr1B" && $4 < 2.3'
+
+zcat Wheat_whioutMT-CP_markdup_1000000.L1.regions.bed.gz | awk '$4 < 5' > regions_less5.txt
+zcat Wheat_whioutMT-CP_markdup_1000000.L1.regions.bed.gz | awk '$4 > 50' > regions_more50.txt
+
+df_hc["start"]>= df_less5["start"] or df_hc["end"]<= df_less5["end"]
+print df_hc["chr"], df_hc["start"], df_hc["end"], df_hc["gene_name"], df_less5["start"], df_less5["end"], df_less5["depth"]
+
+zcat Wheat_whioutMT-CP_markdup_1000000.L1.regions.bed.gz | awk '$4 < 5 || $4 > 50' > regions_less5_or_more50.txt
+bedtools intersect -a HC_genes.bed -b regions_less5_or_more50.txt -wo > genes_overlap_length.txt
+
+awk 'BEGIN {FS=OFS="\t"} $1!="ChrUnknown" && $3!="match_part" {
+    if (match($9, /ID=[^;]+/))
+       print $1, $4-1, $5, substr($9, RSTART+3, RLENGTH-3)
+}' Tae.Chinese_Spring.refSeqv2.1.TE_annotation.gff3 | sort -k1,1 -k2,2n > TEs.bed
+
+bedtools intersect -a TEs.bed -b regions_less5_or_more50.txt -wo > TE_overlap_length.txt
+

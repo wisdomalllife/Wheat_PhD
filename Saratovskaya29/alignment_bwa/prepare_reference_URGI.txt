@@ -1,0 +1,21 @@
+iwgsc_refseqv2.1_assembly.fa # genome
+(https://www.wheatgenome.org/resources/annotations/refseq-v2.1-assembly-and-annotation-now-freely-available-at-urgi-and-ncbi)
+
+# remove ChrUnknown
+bioawk -c fastx '{if ($name != "ChrUnknown") print ">"$name"\n"$seq}' iwgsc_refseqv2.1_assembly.fa > iwgsc_refseqv2.1_chrs.fa
+
+# get chr lenght
+bioawk -c fastx '{print $name, length($seq) }' iwgsc_refseqv2.1_chrs.fa > URGIchrlen
+
+# get it with MT and Chlor
+efetch -db nucleotide -id MH051716.1 -format fasta > Mitochondrion_Triticum_aestivum.fasta
+efetch -db nucleotide -id MH051715.1 -format fasta > chloroplast_Triticum_aestivum.fasta
+bioawk -c fastx '{if ($name != "ChrUnknown") print ">"$name"\n"$seq}' iwgsc_refseqv2.1_assembly.fa Mitochondrion_Triticum_aestivum.fasta chloroplast_Triticum_aestivum.fasta > iwgsc_refseqv2.1_chrs.withMT_CP.fna
+
+grep -c "^>" iwgsc_refseqv2.1_chrs.withMT_CP.fna
+grep ">" iwgsc_refseqv2.1_chrs.fa | sed 's/>//g' > chromosomes_URGI.txt
+
+#awk '/^>/ {if (NR>1) printf "\n"; print; next} {printf "%s", $0} END {printf "\n"}' chloroplast_Triticum_aestivum.fasta > chloroplast.oneline.fasta
+#cat iwgsc_refseqv2.1_chrs.fa Mitochondrion_Triticum_aestivum.fasta chloroplast_Triticum_aestivum.fasta > iwgsc_refseqv2.1_chrs.withMT_CP.fna
+
+

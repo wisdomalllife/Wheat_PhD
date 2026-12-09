@@ -15,7 +15,7 @@ PREFIX=./illumina_bwa/mosdepth/Wheat_500_${Lib}
 echo Start time is `date +%Y/%m/%d--%H:%M`
 mosdepth --threads 8 --by 500 --mapq 20 --no-per-base \
   --thresholds 1,5,10,20,30\
-  --quantize 0:5:10:20:30:50:100: ${PREFIX} ${BAM} # ~ 30 min
+  --quantize 0:5:10:20:30:50:100: ${PREFIX} ${BAM} # ~ 30 min; 9G
 
 # 500 bp windowed coverage for uniformity visualisation
 # exclude MAPQ <20 reads (multi-mappers, repetitive regions)

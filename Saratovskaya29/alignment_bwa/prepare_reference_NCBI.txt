@@ -3,6 +3,11 @@ datasets download genome accession GCF_018294505.1 --include genome
 
 # get chr only
 bioawk -c fastx '{if ($comment ~ /chromosome/) print ">"$name" "$comment"\n"$seq}' GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.fna > GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_chr.fna
+# get it with MT and Chlor
+bioawk -c fastx '{if ($comment ~ /chromosome/ || $comment ~ /mitochondrion/) print ">"$name" "$comment"\n"$seq}' GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.fna > IWGSC_CS_RefSeq_v2.1_chr_withMT.fna
+efetch -db nucleotide -id MH051715.1 -format fasta > chloroplast_Triticum_aestivum.fasta
+awk '/^>/ {if (NR>1) printf "\n"; print; next} {printf "%s", $0} END {printf "\n"}' chloroplast_Triticum_aestivum.fasta > chloroplast.oneline.fasta
+cat IWGSC_CS_RefSeq_v2.1_chr_withMT.fna chloroplast.oneline.fasta > IWGSC_CS_RefSeq_v2.1_chr_withMT_CP.fna
 
 # get chr list
 grep ">" GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_chr.fna > chr_list.txt 
@@ -13,6 +18,7 @@ sed -i 's/>//g' chromosomes.txt
 or:
 
 grep ">" GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_chr.fna | cut -d' ' -f1,7-8 | sed 's/[,>]//g' > chromosomes.txt
+awk '{print $2}' chrlen | paste -d' ' chromosomes.txt - > chromosomeswithlen.txt
 
 # get chr lenght
 bioawk -c fastx '{print $name, length($seq) }' GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_chr.fna > chrlen
@@ -30,7 +36,7 @@ Feature table: 148,319 chromosomal gene rows = 129,987 non-pseudogene + 18,332 p
 
 wget https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/4565/GCF_018294505.1-RS_2025_04/GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.gff.gz
 
-awk 'BEGIN { OFS="t" } $3 == "gene" && $1 ~ /^NC_05/' GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.gff > Wheat_genes.gff
+awk 'BEGIN { OFS="\t" } $3 == "gene" && $1 ~ /^NC_05/' GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.gff > Wheat_genes.gff
 GFF: 130,054 gene features on the 21 chromosomes
 cut -f1 Wheat_genes.gff | uniq | head -21
 

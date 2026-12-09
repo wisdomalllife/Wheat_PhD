@@ -1,0 +1,45 @@
+awk '$3=="gene" && $1!="ChrUnknown"' iwgsc_refseqv2.1_annotation_200916_HC.gff3 | wc -l
+105535
+awk '$3=="gene"' iwgsc_refseqv2.1_annotation_200916_HC.gff3 | wc -l
+106914
+awk '$3=="gene" && $1!="ChrUnknown"' iwgsc_refseqv2.1_annotation_200916_LC.gff3 | wc -l
+155630
+awk '$3=="gene"' iwgsc_refseqv2.1_annotation_200916_LC.gff3 | wc -l
+159846
+
+awk 'BEGIN {FS=OFS="\t"} $3=="gene" && $1!="ChrUnknown" {
+    if (match($9, /Name=[^;]+/))
+       print $1, $4-1, $5, substr($9, RSTART+5, RLENGTH-5)
+}' iwgsc_refseqv2.1_annotation_200916_HC.gff3 | sort -k1,1 -k2,2n > HC_genes.bed
+
+awk 'BEGIN {FS=OFS="\t"} $3=="gene" && $1!="ChrUnknown" {
+    if (match($9, /Name=[^;]+/))
+       print $1, $4-1, $5, substr($9, RSTART+5, RLENGTH-5)
+}' iwgsc_refseqv2.1_annotation_200916_LC.gff3 | sort -k1,1 -k2,2n > LC_genes.bed
+
+cat HC_genes.bed LC_genes.bed | sort -k1,1 -k2,2n > HC-LC_genes.bed
+
+#--------------Chrname -> ChrID (if NCBI reference)
+awk 'BEGIN {while ((getline < "chromosomes.txt") > 0) {chr[$3] = $1}} {sub(/^Chr/, "", $1); $1 = chr[$1]; print}' OFS="\t" HC_genes.bed > HC_genes.chrID.bed
+#-----------------Coverage of gene clusters---------------------------------------
+Lib="L1"
+BAM=../better_illumina_bwa/${Lib}.markdup.bam
+PREFIX=./mosdepth/HC.cluster_cov_${Lib}_500kb
+PREFIX2=./mosdepth/HC.cluster_cov_${Lib}_1mb
+PREFIX3=./mosdepth/HC.genes_cov_${Lib}
+dir=.
+
+mosdepth --threads 8 --by <(cut -f1-3 "${dir}/HC_gene_clusters_500000.bed") --mapq 20 --no-per-base ${PREFIX} ${BAM}
+
+mosdepth --threads 8 --by <(cut -f1-3 "${dir}/HC_gene_clusters_1000000.bed") --mapq 20 --no-per-base ${PREFIX2} ${BAM}
+
+mosdepth --threads 8 --by $dir/HC_genes.bed --mapq 20 --no-per-base ${PREFIX3} ${BAM}
+
+#-------------------------------------------------
+#1 Mb windows across the genome (chrlen = chromosome name + length): 
+bedtools makewindows -g URGIchrlen -w 1000000 > windows_1mb.bed
+
+#genes per window (how many genes overlap each genomic window): 
+bedtools intersect -a windows_1mb.bed -b HC_genes.bed -c > gene_density_1mb.bed
+
+

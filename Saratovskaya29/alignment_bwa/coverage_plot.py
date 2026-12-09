@@ -34,9 +34,14 @@ df_plot["pos_mb"] = ((df_plot["start"] + df_plot["end"]) / 2 / 1e6) # middle pos
 # df["pos_mb"] = (df["start"] + df["end"]) / 2 / 1e6   # midpoint in Mb (1e6=1000000)
 
 # summarise windowed coverage
-mean_depth = df["depth"].mean()
-pct_ge20   = (df["depth"] >= 20).mean() * 100
+mean_depth = df.loc[df["depth"] < 80, "depth"].mean() # df["depth"].mean(), but exclude outliers
+pct_ge20   = (df["depth"] >= 20).mean() * 100 # The percentage of genomic windows with depth ≥ 20.
 pct_ge30   = (df["depth"] >= 30).mean() * 100
+
+# base-weighted cov:
+#df["window_length"] = df["end"] - df["start"]
+#pct_ge20 = (df.loc[df["depth"] >= 20, "window_length"].sum() / df["window_length"].sum()) * 100 # Calculate percentage of genomic bases with depth ≥ 20
+#pct_ge30 = (df.loc[df["depth"] >= 30, "window_length"].sum() / df["window_length"].sum()) * 100
 
 #		plot
 

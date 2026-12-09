@@ -28,6 +28,7 @@ fastp -i $DATA/Wheat.${Lib}.R1.fq.gz -I $DATA/Wheat.${Lib}.R2.fq.gz\
   	-l 50 --cut_front --cut_tail\
   	--thread 15 -h $OUTPUT/${Lib}_trim.html
 
+# without --dedup (that removes sequence-identical reads)
 echo Finish time is `date +%Y/%m/%d--%H:%M`
 
 fastqc -t 4 -o $OUTPUT/fastqc $OUTPUT/Wheat.${Lib}.R1.trim.fq.gz

@@ -1,0 +1,9 @@
+seff <jobid> 
+sacct -j <JobID> --units=G --format=JobID,JobName,State,Elapsed,TotalCPU,MaxRSS,ReqMem
+sacct -j ID --units=G --format=JobID,JobName,State,ElapsedRaw,TotalCPU,AllocCPUS,MaxRSS,ReqMem | awk 'NR==1 {print $0, "CPU_Efficiency(%)"; next} $4>0 && $6>0 {split($5,t,":"); cpu=t[1]*3600+t[2]*60+t[3]; printf "%s %.2f%%\n", $0, cpu/($4*$6)*100}'
+sacct -j ID --units=G --format=JobID,JobName,State,ElapsedRaw,TotalCPU,AllocCPUS,MaxRSS,ReqMem | awk 'NR==1 {print $0, "CPU_Efficiency(%)"; next} {split($5,t,":"); d=split(t[1],a,"-"); cpu=(d==2 ? a[1]*86400+a[2]*3600 : a[1]*3600)+t[2]*60+t[3]; if ($4>0 && $6>0) printf "%s %.2f%%\n", $0, cpu/($4*$6)*100}'
+!MaxRSS - take 20–30% above the highest observed peak
+!A tightly-tuned, compute-bound job might reasonably run in the 80–95% CPU-efficiency range
+CPU Efficiency = TotalCPU / (Elapsed × AllocCPUS) 
+
+set -euxo pipefail # kill it if failed
